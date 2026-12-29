@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rupesh Kankrej, software developer</title>
+<meta name="description" content="Fly through five projects by Rupesh Kankrej: Paisa, Bridge, Time Flow, Split Tracker and Cab Aggregator.">
+<meta name="theme-color" content="#0a0a1c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='9' fill='%236d5dfc'/><ellipse cx='16' cy='16' rx='15' ry='4' fill='none' stroke='%23ffc24b' stroke-width='2.5' transform='rotate(-18 16 16)'/></svg>">
+<link rel="preload" href="fonts/sora-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script type="module" src="journey.js"></script>
+</head>
+<body>
+<a class="skip" href="#paisa">Skip to projects</a>
+<canvas id="space" aria-hidden="true"></canvas>
+
+<header>
+  <a class="home" href="#start">Rupesh Kankrej</a>
+  <nav aria-label="Stops">
+    <a href="#paisa">Paisa</a>
+    <a href="#bridge">Bridge</a>
+    <a href="#time-flow">Time Flow</a>
+    <a href="#split-tracker">Split Tracker</a>
+    <a href="#cab-aggregator">Cab Aggregator</a>
+    <a href="#career">Career</a>
+    <a class="last" href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section id="start"><div class="panel">
+    <h1>Rupesh Kankrej</h1>
+    <p>Software developer. I build apps for phones and the services behind them.</p>
+    <a class="go" href="#paisa">Start the flight</a>
+  </div></section>
+
+  <section id="paisa"><div class="panel">
+    <h2>Paisa</h2>
+    <p class="lead">Bank texts, turned into a budget.</p>
+    <p>An iPhone expense tracker that reads bank SMS alerts and files each one as a categorised expense. It works offline, with no server behind it.</p>
+    <p class="made">Flutter, Swift, SQLite. 2026</p>
+    <a class="go" href="https://github.com/RupeshKankrej/paisa">Paisa on GitHub</a>
+  </div></section>
+
+  <section id="bridge" class="right"><div class="panel">
+    <h2>Bridge</h2>
+    <p class="lead">A MacBook and an Android tablet that act like a pair.</p>
+    <p>Shared clipboard, files, notifications and input, sent directly between the two over the local network. End-to-end encrypted, no cloud. Still being built.</p>
+    <p class="made">Kotlin Multiplatform, Swift. 2026</p>
+    <a class="go" href="https://github.com/RupeshKankrej/bridge">Bridge on GitHub</a>
+  </div></section>
+
+  <section id="time-flow"><div class="panel">
+    <h2>Time Flow</h2>
+    <p class="lead">A timer you can tip over.</p>
+    <p>Time is drawn as liquid. Tilt the phone and it sloshes, turn the phone upside down and the timer starts again.</p>
+    <p class="made">Flutter, accelerometer, haptics. 2025</p>
+    <a class="go" href="https://github.com/RupeshKankrej/time_rise">Time Flow on GitHub</a>
+  </div></section>
+
+  <section id="split-tracker" class="right"><div class="panel">
+    <h2>Split Tracker</h2>
+    <p class="lead">Five services to split one bill.</p>
+    <p>A shared-expense app built as separate services that talk through Kafka, so saving an expense never waits for the notification to go out.</p>
+    <p class="made">Spring Boot, Kafka, PostgreSQL, Flutter. 2025</p>
+    <a class="go" href="https://github.com/RupeshKankrej/split_and_track">Backend on GitHub</a>
+    <a class="go quiet" href="https://github.com/RupeshKankrej/split_and_track_frontend">Mobile app</a>
+  </div></section>
+
+  <section id="cab-aggregator"><div class="panel">
+    <h2>Cab Aggregator</h2>
+    <p class="lead">One route, every fare.</p>
+    <p>Give it two points on a map. It is built to ask each ride provider for a fare at the same time and return one comparison, caching routes it has already seen.</p>
+    <p class="made">Spring Boot, Redis, Google Maps, Flutter. 2025</p>
+    <a class="go" href="https://github.com/RupeshKankrej/cabaggregator">Backend on GitHub</a>
+    <a class="go quiet" href="https://github.com/RupeshKankrej/cabaggregator_frontend">Mobile app</a>
+  </div></section>
+
+  <section id="career"><div class="panel">
+    <h2>Career</h2>
+    <!-- One entry per role, oldest first. data-size is its length on the 3D track; the station module, sign, date counter and order all come from here. -->
+    <ol>
+      <li data-from="2019" data-to="2023" data-size="8">
+        <h3>Dr. D. Y. Patil Institute</h3>
+        <p class="role">B.E. Computer Engineering</p>
+        <p class="made">2019 to 2023, Pune</p>
+        <p>Engineering degree at the Institute of Engineering, Management and Research, finished with a CGPA of 8.86.</p>
+      </li>
+      <li data-from="2023-01" data-to="2023-06" data-size="8">
+        <h3>Equilend</h3>
+        <p class="role">Software Intern</p>
+        <p class="made">Jan to Jun 2023, Pune</p>
+        <p>Wrote a deduplication algorithm that removed 97% of redundant billing records.</p>
+      </li>
+      <li data-from="2023-07" data-to="2026-03" data-size="11">
+        <h3>Equilend</h3>
+        <p class="role">Backend Software Engineer</p>
+        <p class="made">Jul 2023 to Mar 2026, Pune</p>
+        <p>Owned backend services for Spire, a securities lending platform. Built pipelines that take in over a million records a day, and cut critical Oracle query time by 40%.</p>
+      </li>
+      <li data-from="2026-04" data-to="2026-07" data-size="8">
+        <h3>Improving</h3>
+        <p class="role">Software Engineer</p>
+        <p class="made">Apr to Jul 2026, remote</p>
+        <p>Moved an older enrollment platform to event-driven services on Spring Boot and Kafka, handling over 100,000 events a day.</p>
+      </li>
+      <li data-from="2026-09" data-to="now" data-size="8">
+        <h3>THG Ingenuity</h3>
+        <p class="role">Software Engineer</p>
+        <p class="made">Sep 2026 to now, Pune</p>
+        <p>Delivered the event-driven flow for unexpected returns, live at four fulfilment centres in the UK, US and Poland.</p>
+      </li>
+    </ol>
+  </div></section>
+
+  <section id="contact"><div class="panel">
+    <h2>That was the whole route.</h2>
+    <p class="lead">Scroll up to fly it backwards, or say hello.</p>
+    <p>The app screens you passed show sample data.</p>
+    <a class="go" href="mailto:rupeshrk1206@gmail.com">Email Rupesh</a>
+    <a class="go quiet" href="https://www.linkedin.com/in/rupesh-kankrej">LinkedIn</a>
+    <a class="go quiet" href="https://github.com/RupeshKankrej">All code on GitHub</a>
+  </div></section>
+</main>
+
+</body>
+</html>
