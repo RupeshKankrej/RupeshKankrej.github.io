@@ -32,12 +32,12 @@ export function loadScreen(url) {
   return t
 }
 
-export function phone(map, { w = 1.72, h = 3.73, d = .17, color = 0x9b97a6, island = true } = {}) {
-  const g = new T.Group(), r = w * .15
+export function phone(map, { w = 1.72, h = 3.73, d = .17, color = 0x9b97a6, island = true, r = w * .15 } = {}) {
+  const g = new T.Group()
   const body = new T.ExtrudeGeometry(rounded(w - .05, h - .05, r), { depth: d - .05, bevelSize: .025, bevelThickness: .025, bevelSegments: 5, curveSegments: 20 }).translate(0, 0, -d / 2 + .025)
   g.add(solid(body, metal(color)), face(w - .035, h - .035, r, black, d / 2 + .001), face(w - .11, h - .11, r - .035, display(map), d / 2 + .003))
   if (island) { g.add(face(w * .27, w * .075, w * .037, new T.MeshBasicMaterial({ color: 0x000000 }), d / 2 + .005)); g.children.at(-1).position.y = h / 2 - w * .105 }
-  for (const [x, y, l] of [[1, .55, .5], [-1, .85, .3], [-1, .45, .3]]) g.add(solid(box(.03, l, .07, .012), metal(color), x * (w / 2 + .005), y))
+  for (const [x, y, l] of [[1, .55, .5], [-1, .85, .3], [-1, .45, .3]]) g.add(solid(box(.03, l * h / 3.73, .07, .012), metal(color), x * (w / 2 + .005), y * h / 3.73))
   return g
 }
 

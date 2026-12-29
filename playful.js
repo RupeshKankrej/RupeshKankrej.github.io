@@ -3,6 +3,7 @@ import * as T from './vendor/three.min.js'
 import { seeded } from './journey.js'
 import { bake, fbm, spaceLight, stone } from './surfaces.js'
 import { laptop, loadScreen, phone } from './devices.js'
+import { timerScreen } from './timer.js'
 import { along, buildCareer, hold, STOP } from './career.js'
 
 const C = { violet: 0x6d5dfc, lilac: 0xb7adff, sun: 0xffc24b, coral: 0xe85a4c, mint: 0x3fae88, sky: 0x4aa3dd, white: 0xf1eef8, navy: 0x231d5c, ink: 0x15123a }
@@ -157,7 +158,9 @@ export default function build({ renderer, camera, stations, eyePath, small }) {
   const trays = [[C.coral, 7], [C.mint, 4], [C.sky, 6], [C.violet, 3]]
   const coins = []
   const paisaScreen = loadScreen('screens/paisa.webp')
-  paisaScreen.repeat.x = 1 / 3   // three screens side by side; sliding the offset swipes between them
+  const splitScreen = loadScreen('screens/split-tracker.webp')
+  const strips = [[paisaScreen, 3], [splitScreen, 2]]   // screens side by side; sliding the offset swipes between them
+  strips.forEach(([s, n]) => { s.repeat.x = 1 / n })
   const phone1 = phone(paisaScreen, { w: 1.86, h: 4.03 })
   phone1.position.set(-1.35, 1.97, -.55)
   phone1.rotation.set(-.07, .3, 0)
@@ -181,8 +184,8 @@ export default function build({ renderer, camera, stations, eyePath, small }) {
   left.position.x = -2.3; right.position.set(2.35, .2, 0)
   const lap = laptop(loadScreen('screens/bridge-mac.webp'))
   lap.position.set(-2.45, -.01, -.05); lap.rotation.y = .42; lap.scale.setScalar(.94)
-  const tablet = phone(loadScreen('screens/bridge-tablet.webp'), { w: 1.6, h: 2.2, d: .11, color: 0x6c6f78, island: false })
-  tablet.position.set(2.55, 1.3, -.2); tablet.rotation.set(-.14, -.4, 0)
+  const tablet = phone(loadScreen('screens/bridge-tablet.webp'), { w: 2.35, h: 1.69, d: .1, color: 0x6c6f78, island: false, r: .1 })
+  tablet.position.set(2.5, 1.06, -.25); tablet.rotation.set(-.14, -.4, 0)
   bridge.add(left, right, lap, tablet)
   const deck = k => new T.Vector3(lerp(-1.35, 1.5, k), .08 + .14 * k + Math.sin(k * Math.PI) * .75, .62)
   const steel = metal(0x9a9ca8, .4), rope = mat(0xc9b48c, { roughness: .9 })
@@ -215,27 +218,11 @@ export default function build({ renderer, camera, stations, eyePath, small }) {
   const ground3 = rock(2.3, 0x9c6a5c, .6)
   ground3.position.y = -2.25
   flow.lift = .1
-  // The app counts one minute by default and the water rises as it goes.
-  const water = { left: 27, level: .55, angle: 0, t: 0 }
-  const W = 440, H = 954
-  const drawTimer = g => {
-    const label = water.left > 0 ? (water.left > 59.99 ? '01:00' : String(Math.floor(water.left)).padStart(2, '0')) : "Time's Up"
-    const words = color => {
-      g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = '-5px'
-      g.font = `700 ${water.left <= 0 ? 88 : label.length > 2 ? 140 : 190}px system-ui, sans-serif`
-      g.fillText(label, W / 2, H / 2)
-    }
-    g.fillStyle = '#1c3d5a'; g.fillRect(0, 0, W, H); words('#80deea')
-    g.save(); g.translate(W / 2, H / 2); g.rotate(water.angle); g.beginPath(); g.moveTo(-1300, 1300)
-    const y = (.5 - water.level) * H
-    for (let x = -700; x <= 700; x += 20) g.lineTo(x, y + Math.sin(x * .013 + water.t * 2.4) * 7 + Math.sin(x * .031 - water.t * 3.1) * 3)
-    g.lineTo(1300, 1300); g.closePath(); g.restore()
-    g.save(); g.clip(); g.fillStyle = '#80deea'; g.fillRect(0, 0, W, H); words('#1c3d5a'); g.restore()
-  }
-  const timerScreen = canvasTexture(W, H, drawTimer)
-  timerScreen.generateMipmaps = false; timerScreen.minFilter = T.LinearFilter
+  // The app counts one minute here, and the water fills the screen exactly as it ends.
+  const water = { left: 27, level: .55 }
+  const timer = timerScreen(renderer, small)
   const tank = new T.Group()
-  tank.add(phone(timerScreen, { w: 2.05, h: 4.44, d: .2, color: 0x5d6675 }))
+  tank.add(phone(timer.texture, { w: 2.05, h: 4.44, d: .2, color: 0x5d6675 }))
   flow.add(ground3, tank)
   ground3.add(tree(-1.5, -.5, 1.1), tree(1.5, -.75, .85))
   const slosh = { a: 0, v: 0, spin: 0, spinTo: 0 }
@@ -269,7 +256,7 @@ export default function build({ renderer, camera, stations, eyePath, small }) {
   plate.scale.setScalar(.8)
   plate.position.set(.95, -1.15, -.1)
   plate.rotation.x = .5
-  const phone4 = phone(loadScreen('screens/split-tracker.webp'), { w: 1.72, h: 3.73, color: 0xa7a3b5 })
+  const phone4 = phone(splitScreen, { w: 1.72, h: 3.73, color: 0xa7a3b5 })
   phone4.position.set(-2.05, .1, 1.1); phone4.rotation.set(-.05, .34, .05)
   split.add(plate, phone4)
 
@@ -318,7 +305,7 @@ export default function build({ renderer, camera, stations, eyePath, small }) {
   globe.scale.setScalar(.76)
   globe.position.set(1.15, .05, -.3)
   cabs.lift = -.4
-  const phone5 = phone(loadScreen('screens/cab-aggregator.webp'), { w: 1.72, h: 3.73, color: 0x4a4a55 })
+  const phone5 = phone(loadScreen('screens/cab-aggregator.webp'), { w: 1.72, h: 3.73, color: 0x4a4a55, island: false, r: .13 })
   phone5.position.set(-1.75, .35, 1); phone5.rotation.set(-.05, .3, -.04)
   cabs.add(globe, phone5)
 
@@ -445,9 +432,9 @@ export default function build({ renderer, camera, stations, eyePath, small }) {
         c.scale.setScalar(ss(k, 0, .12) || .001)
       }
 
-      // Swipe through Paisa's three screens, a few seconds each.
+      // Swipe through each app's screens, a few seconds each, then back to the first.
       const page = t / 4.5, turnPage = Math.floor(page) + ss(page % 1, .86, 1)
-      paisaScreen.offset.x = (turnPage % 3 < 2 ? turnPage % 3 : 2 * (3 - turnPage % 3)) / 3
+      strips.forEach(([s, n]) => { const at = turnPage % n; s.offset.x = (at < n - 1 ? at : (n - 1) * (n - at)) / n })
 
       parcels.forEach((m, i) => {
         const dir = i % 2 ? -1 : 1, u = ((t * .11 + p * .6 + i / 4) % 1 + 1) % 1
@@ -471,8 +458,7 @@ export default function build({ renderer, camera, stations, eyePath, small }) {
         if (water.left < -2.5) { slosh.spinTo += TAU; water.left = 60.9 }
         const level = 1 - clamp(water.left, 0, 60) / 60
         water.level += (level - water.level) * (1 - Math.exp(-dt * 5))
-        water.angle = tank.rotation.z + slosh.a; water.t = t
-        timerScreen.redraw()
+        timer.render({ left: water.left, level: water.level, angle: tank.rotation.z + slosh.a * .5, swing: slosh.a, t, calm })
       }
 
       const open = ss(p, 3.55, 4)
