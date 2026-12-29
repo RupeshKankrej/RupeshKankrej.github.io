@@ -5,8 +5,8 @@ import { depthOf } from './tank.js'
 
 const W = 393, H = 852
 const srgb = c => new T.Vector3(...c)
-// The app's Atlantic palette in light mode.
-const COLORS = { uWall: srgb([.9098, .9333, .9647]), uInk: srgb([.098, .102, .2039]), uWetInk: srgb([.9647, .9843, .9882]), uShallow: srgb([.0784, .4824, .6078]), uDeep: srgb([.1451, .1647, .5804]) }
+// The app's Atlantic palette in dark mode, with the shader's dark-mode strengths.
+const COLORS = { uWall: srgb([.102, .1059, .2078]), uInk: srgb([.9255, .9451, .9725]), uWetInk: srgb([.9647, .9843, .9882]), uShallow: srgb([.0745, .4588, .5804]), uDeep: srgb([.1176, .1333, .4706]) }
 
 const LIQUID = `
 uniform float uTime, uFlow, uSurface, uAngle; uniform vec4 uModes;
@@ -31,7 +31,7 @@ float surfaceAt(float x){
 vec3 wall(vec2 p){
   float light = smoothstep(1.25, -.1, length((p - uSize * vec2(.18, .12)) / (uSize * vec2(1.3, 1.))));
   float across = (p.x * .8 + p.y * .42) * 860. / uSize.y;
-  return uWall * mix(.84, 1.06, light) * mix(.93, 1.02, smoothstep(0., 34., abs(mod(across, 230.) - 115.) - 7.)); }
+  return uWall * mix(.70, 1.55, light) * mix(.80, 1.02, smoothstep(0., 34., abs(mod(across, 230.) - 115.) - 7.)); }
 float paintAt(vec2 p){ vec2 uv = p / uSize; return uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1. ? texture2D(uDigits, vec2(uv.x, 1. - uv.y)).a : 0.; }
 float bubbles(vec2 p){
   float light = 0.;
@@ -42,7 +42,7 @@ float bubbles(vec2 p){
 vec3 dryWall(vec2 p, float d){
   vec3 c = wall(p); float shade = dot(c, vec3(1)) / dot(uWall, vec3(1));
   c = mix(c, uInk * mix(.86, 1., clamp(shade, 0., 1.)), paintAt(p));
-  c += uShallow * lightNet(vec2(p.x, d * .45), .8, uTime) * .16 * exp(-d / 70.);
+  c += uShallow * lightNet(vec2(p.x, d * .45), .8, uTime) * .10 * exp(-d / 70.);
   return c * (1. - .10 * exp(-d / 9.)); }
 vec3 underWater(vec2 p, vec2 g, float depth, float edge){
   vec2 n = vec2(noise(p * .020 + vec2(uTime * .25, 0.)), noise(p * .024 + vec2(4., uTime * .2))) - .5;
