@@ -225,7 +225,7 @@ export default function build({ renderer, camera, stations, eyePath, small }) {
   tank.add(phone(timer.texture, { w: 2.05, h: 4.44, d: .2, color: 0x5d6675 }))
   flow.add(ground3, tank)
   ground3.add(tree(-1.5, -.5, 1.1), tree(1.5, -.75, .85))
-  const slosh = { a: 0, v: 0, spin: 0, spinTo: 0 }
+  const slosh = { a: 0, v: 0, spin: 0, spinTo: 0, was: 0, over: false }
 
   /* 4. Split Tracker: the app, one bill in five shares, five services passing messages */
   const split = stops[4], plate = new T.Group()
@@ -396,7 +396,7 @@ export default function build({ renderer, camera, stations, eyePath, small }) {
   addEventListener('click', e => {
     if (!hit(e)) return
     stops[at].hopV = 7
-    if (at === 3) { slosh.spinTo += TAU; water.left = 60.9 }
+    if (at === 3) slosh.spinTo += TAU
   })
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') document.body.style.cursor = hit(e) ? 'pointer' : '' })
 
@@ -446,16 +446,19 @@ export default function build({ renderer, camera, stations, eyePath, small }) {
       lock.position.set(.08, 2.15 + Math.sin(t * 1.4) * .08, .55)
       lock.rotation.y = Math.sin(t * .7) * .5
 
-      // Turning the phone over restarts its timer, as in the app; the water stays level with the world.
       slosh.spin += (slosh.spinTo - slosh.spin) * (1 - Math.exp(-dt * 3.2))
-      const turn = ss(p, 2.45, 2.92) * TAU + slosh.spin
+      const rate = dt ? (slosh.spin - slosh.was) / dt : 0
+      slosh.was = slosh.spin
+      const over = Math.cos(slosh.spin) < 0
+      if (over && !slosh.over) water.left = 60   // as in the app, turning it over is what restarts it
+      slosh.over = over
       const lean = clamp(speed * .25, -.4, .4) + (calm ? 0 : Math.sin(t * .9) * .1)
-      tank.rotation.set(-.03, .3, -turn + lean * .5)
-      slosh.v += (-34 * (slosh.a - lean * .9) - 2.4 * slosh.v) * dt
+      tank.rotation.set(-.03, .3, -slosh.spin + lean * .5)
+      slosh.v += (-34 * (slosh.a - lean * .9 - Math.min(rate * .12, .9)) - 2.4 * slosh.v) * dt
       slosh.a += slosh.v * dt
       if (flow.visible) {
         if (!calm) water.left -= dt
-        if (water.left < -2.5) { slosh.spinTo += TAU; water.left = 60.9 }
+        if (water.left < -2.5 && slosh.spinTo - slosh.spin < .1) slosh.spinTo += TAU
         const level = 1 - clamp(water.left, 0, 60) / 60
         water.level += (level - water.level) * (1 - Math.exp(-dt * 5))
         timer.render({ left: water.left, level: water.level, angle: tank.rotation.z + slosh.a * .5, swing: slosh.a, t, calm })

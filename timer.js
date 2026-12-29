@@ -1,6 +1,7 @@
 // Time Flow's own screen, live: its water shader (time_rise/shaders/liquid.frag) ported to WebGL.
 // The one change: the surface is worked out in a frame turned with gravity, so the phone can roll right over.
 import * as T from './vendor/three.min.js'
+import { depthOf } from './tank.js'
 
 const W = 393, H = 852
 const srgb = c => new T.Vector3(...c)
@@ -92,8 +93,9 @@ export function timerScreen(renderer, small) {
     render({ left, level, angle, swing, t, calm }) {
       const s = Math.min(60, Math.ceil(left - .001)), label = left <= 0 ? 'up' : String(Math.floor(s / 60)).padStart(2, '0') + String(s % 60).padStart(2, '0')
       if (label !== shown && atlas.complete) paint(shown = label)
-      const y = H + 8 - level * (H + 16), across = Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)) * W / H
-      uniforms.uSurface.value = H / 2 + (y - H / 2) * across
+      const reach = (Math.abs(H * Math.cos(angle)) + Math.abs(W * Math.sin(angle))) / 2
+      // 8 px past either end, so it is fully dry at the start and full at the end.
+      uniforms.uSurface.value = H / 2 + reach - depthOf(level, angle, W, H) + 8 - 16 * level
       uniforms.uAngle.value = angle; uniforms.uTime.value = 8 + t; uniforms.uFlow.value = calm ? 0 : 1
       const body = Math.min(1, Math.max(0, Math.min(level / .06, (1 - level) / .04)))
       uniforms.uModes.value.set(swing * .3, swing * -.1, swing * .08, 0).multiplyScalar(body)
